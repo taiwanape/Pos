@@ -2,183 +2,22 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
-    <!-- 版本號碼：1.5.8 (結帳成功彈窗加入「餐點明細清單」，防超出高度自動捲動) -->
-    <meta name="app-version" content="1.5.8">
+    <meta name="app-version" content="2.0.0">
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="五結POS">
+    <meta name="apple-mobile-web-app-title" content="五結點餐 v2">
     
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMjU2M2ViIi8+PHRleHQgeD0iOTAiIHk9IjExNSIgZm9udC1mYW1pbHk9IkFyaWFsLUJvbGRNVCwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iODAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5LqU57WQPC90ZXh0Pjwvc3ZnPg==">
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMjU2M2ViIi8+PHRleHQgeD0iOTAiIHk9IjExNSIgZm9udC1mYW1pbHk9IkFyaWFsLUJvbGRNVCwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iODAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5LqU57WQPC90ZXh0Pjwvc3ZnPg==">
 
-    <title>五結大腸麵線 POS</title>
+    <title>五結大腸麵線｜點餐 v2</title>
     <style>
-        :root {
-            --primary: #2563eb; --primary-light: #eff6ff; --bg: #f3f4f6;
-            --text: #1f2937; --red: #ef4444; --green: #16a34a; --egg: #f59e0b;
-        }
-        
-        * { box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-        
-        html, body {
-            margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg); color: var(--text); -webkit-user-select: none; user-select: none;
-            width: 100%; height: 100%; height: 100dvh; overflow: hidden; position: fixed;
-            touch-action: none; overscroll-behavior: none;
-        }
-
-        .app-container { 
-            position: absolute; top: 0; bottom: 0; left: 0; right: 0;
-            display: flex; flex-direction: column;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            padding-left: env(safe-area-inset-left);
-            padding-right: env(safe-area-inset-right);
-            background: var(--bg);
-        }
-
-        /* 主畫面維持 1.5.3 極限壓縮配置 */
-        .menu-section { display: flex; flex-direction: column; padding: 6px 6px 2px 6px; flex: 1; min-height: 0; }
-        .cart-section { background: white; display: flex; flex-direction: column; flex: 1.2; min-height: 0; border-top: 3px solid #d1d5db; box-shadow: 0 -3px 10px rgba(0,0,0,0.05); }
-
-        @media (min-width: 768px) {
-            .app-container { flex-direction: row; }
-            .menu-section { flex: 1; border-right: 3px solid #d1d5db; padding: 8px 8px 2px 8px; }
-            .cart-section { flex: none; width: 400px; border-top: none; box-shadow: -3px 0 10px rgba(0,0,0,0.05); }
-        }
-
-        @media (min-width: 1024px) and (orientation: landscape) {
-            .cart-section { width: 450px; } 
-        }
-
-        .menu-scroll-area, .cart-list, #history-list-container, #report-container {
-            flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0;
-            touch-action: pan-y; overscroll-behavior: contain;
-        }
-
-        /* 標題列壓縮 */
-        .header { background: white; padding: 6px 10px; border-radius: 8px; border-left: 5px solid var(--primary); display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 4px; flex-shrink: 0; }
-        .header-top-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        .header-title { font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 4px; }
-        .header-badge { background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
-        .header-phone { color: var(--primary); font-weight: 900; font-size: 14px; }
-        .history-btn-inline { width: 100%; background: #374151; color: white; border: none; border-radius: 6px; padding: 8px; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-
-        /* 左側菜單特大化 (霸滿UI) */
-        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
-        @media (min-width: 768px) { .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
-        @media (min-width: 768px) and (orientation: landscape) { .menu-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; } }
-
-        .menu-btn { 
-            background: white; border: 2px solid transparent; border-radius: 10px; 
-            padding: 4px 2px; 
-            min-height: clamp(65px, 10vh, 85px); height: auto;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; 
-            position: relative; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
-        }
-        .menu-btn:active { background: #f9fafb; transform: scale(0.97); }
-        .menu-btn.active { background: var(--primary-light); border-color: var(--primary); }
-        
-        .badge { position: absolute; top: -6px; right: -6px; background: var(--red); color: white; width: 26px; height: 26px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        .menu-btn.active .badge { display: flex; }
-        
-        .menu-name { 
-            font-size: clamp(17px, 3.5vw, 24px); 
-            font-weight: 900; 
-            margin-bottom: 0px; 
-            text-align: center; 
-            line-height: 1.15; 
-            letter-spacing: -0.5px; 
-            color: #1f2937; 
-        }
-        .menu-price { 
-            font-size: clamp(14px, 2.5vw, 18px); 
-            font-weight: 900; 
-            color: #6b7280; 
-            margin-top: 2px;
-        }
-
-        /* 數量列與底部極限壓縮 */
-        .qty-selector-container {
-            background: white; padding: 4px 6px; border-radius: 8px; box-shadow: 0 -1px 4px rgba(0,0,0,0.05);
-            display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-top: 4px; margin-bottom: 0px;
-        }
-        .qty-label { font-weight: 900; color: #6b7280; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
-        
-        .qty-btns { display: flex; flex: 1; gap: 2px; height: 100%; } 
-        
-        .qty-num-btn {
-            flex: 1 1 0; min-width: 0; height: clamp(38px, 6vh, 46px); border: 1.5px solid #d1d5db; border-radius: 6px;
-            background: white; font-size: 22px; font-weight: 900; color: var(--text);
-            display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
-        }
-        .qty-num-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        .version-tag { 
-            text-align: center; font-size: 10px; color: #9ca3af; 
-            padding-top: 2px; padding-bottom: 0; margin: 0;
-            flex-shrink: 0; font-weight: bold; line-height: 1; 
-        }
-
-        /* 右側：結帳收銀面板壓縮 */
-        .cart-header { background: #1f2937; color: white; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: bold; flex-shrink: 0; }
-        .cart-header-actions { display: flex; align-items: center; gap: 6px; }
-        .dining-toggle { display: flex; background: #374151; border-radius: 6px; overflow: hidden; border: 1px solid #4b5563; }
-        .dining-btn { background: transparent; color: #9ca3af; border: none; padding: 4px 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
-        .dining-btn.active { background: var(--primary); color: white; }
-        .clear-btn { font-size: 13px; padding: 4px 10px; border-radius: 6px; background: #ef4444; color: white; border: none; font-weight: bold; cursor: pointer; }
-
-        .cart-list { padding: 6px; margin: 0; display: flex; flex-direction: column; gap: 6px; background: #f9fafb; }
-        .cart-item-wrapper { position: relative; border-radius: 8px; border: 2px solid #e5e7eb; background: var(--red); overflow: hidden; flex-shrink: 0; }
-        .cart-item-wrapper.last-added { border-color: var(--primary); border-width: 3px; }
-        .cart-item-delete-bg { position: absolute; top: 0; right: 0; bottom: 0; width: 80px; display: flex; align-items: center; justify-content: center; background: var(--red); color: white; font-weight: bold; font-size: 18px; cursor: pointer; z-index: 1; }
-        
-        .cart-item-content { position: relative; background: white; padding: 12px 10px; width: 100%; height: 100%; z-index: 2; display: flex; flex-direction: column; gap: 6px; transition: transform 0.2s ease-out; }
-        .cart-item-content.last-added { background: #f0f7ff; }
-        
-        .qty-controls { display: flex; align-items: center; background: #f3f4f6; border-radius: 8px; border: 2px solid #d1d5db; overflow: hidden; }
-        .qty-btn { background: white; border: none; width: 44px; height: 44px; font-size: 28px; font-weight: 900; color: #4b5563; cursor: pointer; display: flex; justify-content: center; align-items: center; padding: 0;}
-        .addon-toggle { display: flex; align-items: center; gap: 4px; background: #fffbeb; border: 2px solid var(--egg); color: #92400e; padding: 4px 10px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; width: fit-content; }
-        .addon-toggle.active { background: var(--egg); color: white; }
-
-        .checkout-panel { padding: 6px 10px; border-top: 2px solid #e5e7eb; background: white; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
-        .total-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0; }
-        .total-price { font-size: 36px; font-weight: 900; color: var(--red); line-height: 1; }
-        
-        .input-display {
-            width: 100%; padding: 4px 10px 4px 28px; border: 2px solid #d1d5db;
-            border-radius: 8px; font-size: 24px; font-weight: bold; text-align: right;
-            background: white; color: var(--text); height: 42px;
-            display: flex; align-items: center; justify-content: flex-end; overflow: hidden; position: relative;
-        }
-        .currency-symbol { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: bold; color: #9ca3af; font-size: 18px; z-index: 10; }
-
-        .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 2px 0; }
-        .np-btn {
-            background: white; border: 1px solid #d1d5db; border-radius: 6px;
-            font-size: 22px; font-weight: bold; color: #1f2937;
-            height: 42px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; padding: 0;
-        }
-        @media (min-width: 768px) and (orientation: landscape) { .np-btn { height: 40px; font-size: 20px; } }
-        .np-btn:active { background: #e5e7eb; transform: scale(0.95); }
-
-        .change-row { background: #f3f4f6; padding: 6px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e5e7eb; margin-bottom: 2px; }
-        .change-val { font-size: 28px; font-weight: 900; }
-        
-        .submit-btn { padding: 12px; color: white; border: none; border-radius: 8px; font-size: 20px; font-weight: bold; cursor: pointer; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2px; }
-        .btn-print { background: #4b5563; }
-        .btn-pay { background: var(--primary); }
-
-        /* =========================================================
-           ⭐ 彈窗共用設計 (1.5.3 等比例 1.5倍巨型化) ⭐
-           ========================================================= */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; display: none; justify-content: center; align-items: center; padding: 15px; }
         
-        /* 原本 600px -> 放大為 900px */
+
         .modal-content { background: white !important; width: 95%; max-width: 900px; max-height: 90dvh; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; border: 6px solid #fff; box-shadow: 0 22px 60px rgba(0,0,0,0.6); position: relative; }
         
         .modal-header-bar {
@@ -255,55 +94,6 @@
            📱 手機版防呆縮放 (確保小螢幕不斷版)
            ========================================== */
         @media (max-width: 767px) {
-            .menu-section { flex: 0 1 42%; padding: 4px; }
-            .cart-section { flex: 0 1 58%; }
-
-            .header { padding: 6px 10px; margin-bottom: 4px; gap: 4px; border-left-width: 4px; border-radius: 8px; }
-            .header-title { font-size: 16px; }
-            .header-badge { font-size: 13px; padding: 3px 6px; }
-            .header-phone { display: none; } 
-            .history-btn-inline { padding: 6px; font-size: 14px; border-radius: 6px; }
-            
-            .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
-            .menu-btn { min-height: 55px; padding: 4px 2px; border-radius: 8px; border-width: 2px; }
-            .menu-name { font-size: 15px; margin-bottom: 0px; letter-spacing: -0.5px;}
-            .menu-price { font-size: 13px; }
-            .badge { width: 22px; height: 22px; font-size: 11px; top: -5px; right: -5px; }
-
-            .qty-selector-container { padding: 4px; margin-top: 4px; border-radius: 6px; gap: 2px; }
-            .qty-label { display: none; }
-            .qty-num-btn { height: 38px; font-size: 18px; border-radius: 4px; border-width: 1.5px;}
-
-            .cart-header { padding: 6px 10px; font-size: 15px; }
-            .dining-btn { padding: 4px 10px; font-size: 13px; }
-            .clear-btn { padding: 4px 12px; font-size: 13px; }
-            .cart-list { padding: 4px; gap: 4px; } 
-
-            .cart-item-wrapper { border-width: 2px; border-radius: 8px; }
-            .cart-item-content { padding: 8px; gap: 4px; }
-            .cart-item-content strong { font-size: 18px !important; }
-            .cart-item-content small { font-size: 14px !important; }
-            .qty-btn { width: 34px; height: 34px; font-size: 22px; }
-            .addon-toggle { padding: 4px 10px; font-size: 12px; }
-
-            .checkout-panel { padding: 6px 10px; gap: 4px; border-top-width: 2px; }
-            .total-row span:first-child { font-size: 14px; }
-            .total-price { font-size: 32px; }
-            
-            .input-display { height: 36px; font-size: 22px; padding: 2px 8px 2px 24px; margin-bottom: 2px; border-radius: 6px; }
-            .currency-symbol { font-size: 16px; left: 8px; }
-            
-            .numpad-grid { gap: 4px; margin: 2px 0; }
-            .np-btn { height: 40px; font-size: 20px; border-radius: 6px; }
-            .np-btn svg { width: 22px; height: 22px; }
-            
-            .change-row { padding: 6px 10px; margin-bottom: 2px; border-radius: 6px; }
-            .change-row span:first-child { font-size: 15px; }
-            .change-val { font-size: 24px; }
-            
-            .submit-btn { padding: 8px; font-size: 18px; border-radius: 8px; margin-bottom: 0; }
-
-            /* 手機版彈窗微縮放 */
             .modal-header-bar { padding: 12px 50px 12px 16px; }
             .modal-title-text { font-size: 20px !important; }
             .modal-close-btn { width: 36px; height: 36px; font-size: 36px; top: 8px; right: 8px; }
@@ -343,6 +133,7 @@
             .rep-item-qty { font-size: 18px; }
         }
     </style>
+    <link rel="stylesheet" href="pos.css">
 </head>
 <body>
 
@@ -352,23 +143,22 @@
 </div>
 
 <div class="app-container">
-    <div class="menu-section">
+    <div class="menu-section" id="menu-top">
         <div class="header">
             <div class="header-top-row">
-                <div class="header-title">
-                    <span class="header-badge">五結</span> 大腸麵線
-                </div>
-                <div class="header-phone">03-9505237</div>
+                <h1 class="header-title">五結大腸麵線</h1>
+                <button class="history-btn-inline" onclick="openHistory()">歷史與報表</button>
             </div>
-            <button class="history-btn-inline" onclick="openHistory()">📜 查看歷史訂單與報表</button>
+            <a class="header-phone" href="tel:039505237">03-9505237</a>
         </div>
 
-        <div class="menu-scroll-area">
+        <div class="menu-filters" role="group" aria-label="菜單分類" id="menu-filters"></div>
+        <div class="menu-scroll-area" id="menu" tabindex="-1" aria-label="餐點">
             <div class="menu-grid" id="menu-grid"></div>
         </div>
 
         <div class="qty-selector-container">
-            <div class="qty-label">修改數量:</div>
+            <div class="qty-label">快速改數量</div>
             <div class="qty-btns">
                 <button class="qty-num-btn" onclick="applyQuickQty(1)">1</button>
                 <button class="qty-num-btn" onclick="applyQuickQty(2)">2</button>
@@ -381,10 +171,9 @@
                 <button class="qty-num-btn" onclick="applyQuickQty(9)">9</button>
             </div>
         </div>
-        <div class="version-tag">POS V <span id="current-v-text"></span></div>
     </div>
 
-    <div class="cart-section">
+    <div class="cart-section" id="order" tabindex="-1" aria-label="訂單明細與結帳">
         <div class="cart-header" id="cart-header">
             <span>🛒 明細</span>
             <div class="cart-header-actions">
@@ -405,7 +194,7 @@
             </div>
             
             <div class="input-display">
-                <span class="currency-symbol">$</span>
+                <span class="currency-symbol">收現 $</span>
                 <span id="paid-text"></span>
             </div>
             
@@ -425,7 +214,7 @@
                 <button class="np-btn" style="background:#fee2e2; color:var(--red); border-color:#fecaca; font-size:18px;" onclick="setQuickAmount('clear')">清除</button>
                 <button class="np-btn" onclick="appendNum('0')">0</button>
                 
-                <button class="np-btn" style="background:#e5e7eb; color:#4b5563; border-color:#d1d5db;" onclick="appendNum('back')">
+                <button class="np-btn" aria-label="退一位" style="background:#e5e7eb; color:#4b5563; border-color:#d1d5db;" onclick="appendNum('back')">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
                         <line x1="18" y1="9" x2="12" y2="15"></line>
@@ -442,6 +231,10 @@
         </div>
     </div>
 </div>
+<nav class="mobile-nav" aria-label="快速跳轉">
+    <a href="#menu-top">菜單</a>
+    <a href="#order" id="order-shortcut">訂單 · 0 份 · $0</a>
+</nav>
 
 <!-- ========================================================
      ⭐ 歷史紀錄彈窗 (解放寬度！1.5倍超狂大字體！) ⭐
@@ -485,9 +278,6 @@
 <div id="print-area"></div>
 
 <script>
-    document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
-    document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
-
     const MENU = [
         { id: 1, name: '綜合煎', price: 85, canAddEgg: true }, { id: 2, name: '蚵仔煎', price: 75, canAddEgg: true },
         { id: 3, name: '蝦仔煎', price: 75, canAddEgg: true }, { id: 4, name: '蛋煎', price: 65, canAddEgg: true },
@@ -500,6 +290,13 @@
         { id: 14, name: '魚丸湯', price: 45 }, { id: 15, name: '貢丸湯', price: 45 },
         { id: 16, name: '餛飩湯', price: 45 }, { id: 17, name: '一串心', price: 20 }, { id: 18, name: '茶葉蛋', price: 15 }
     ];
+    const MENU_FILTERS = [
+        { label: '全部', ids: null },
+        { label: '煎類', ids: [1, 2, 3, 4] },
+        { label: '麵線與麵', ids: [5, 6, 20, 21, 9, 10, 11, 12, 13, 19] },
+        { label: '湯品', ids: [14, 15, 16] },
+        { label: '小吃', ids: [7, 8, 17, 18] }
+    ];
 
     let cart = []; let paidAmount = ''; let lastSelectedIndex = -1;
     let swipeStartX = 0; let swipeCurrentX = 0; let activeSwipeIndex = -1;
@@ -507,21 +304,39 @@
     let editingOrderId = null;
     let diningType = '外帶';
 
-    let orderHistory = JSON.parse(localStorage.getItem('wujie_orders')) || [];
-    let orderCounter = parseInt(localStorage.getItem('wujie_counter')) || 1;
+    let orderHistory = JSON.parse(localStorage.getItem('wujie_v2_orders')) || [];
+    let orderCounter = parseInt(localStorage.getItem('wujie_v2_counter')) || 1;
     const currentVersion = document.querySelector('meta[name="app-version"]').content;
-    document.getElementById('current-v-text').innerText = currentVersion;
 
     function initMenu() {
         const grid = document.getElementById('menu-grid');
-        grid.innerHTML = MENU.map(item => `<div class="menu-btn" id="btn-${item.id}" onclick="addToCart(${item.id})"><div class="badge" id="badge-${item.id}">0</div><div class="menu-name">${item.name}</div><div class="menu-price">$${item.price}</div></div>`).join('');
+        grid.innerHTML = MENU.map(item => `<button type="button" class="menu-btn" id="btn-${item.id}" onclick="addToCart(${item.id})"><span class="badge" aria-hidden="true">0</span><span class="menu-name">${item.name}</span><span class="menu-price">$${item.price}</span></button>`).join('');
+        const filters = document.getElementById('menu-filters');
+        MENU_FILTERS.forEach(({ label, ids }, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.setAttribute('aria-pressed', String(index === 0));
+            button.addEventListener('click', () => {
+                filters.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+                button.setAttribute('aria-pressed', 'true');
+                MENU.forEach(({ id }) => {
+                    document.getElementById('btn-' + id).hidden = ids !== null && !ids.includes(id);
+                });
+                document.getElementById('menu').scrollTop = 0;
+            });
+            filters.appendChild(button);
+        });
         updateUI();
     }
 
     async function checkUpdate() {
-        if (window.location.hostname.includes('goog') || window.location.protocol === 'blob:') return;
+        if (!['http:', 'https:'].includes(location.protocol)) return;
         try {
-            const res = await fetch(location.href + (location.href.includes('?') ? '&' : '?') + 't=' + new Date().getTime(), { cache: 'no-store' });
+            const url = new URL(location.href);
+            url.hash = '';
+            url.searchParams.set('t', Date.now());
+            const res = await fetch(url, { cache: 'no-store' });
             const text = await res.text();
             const match = text.match(/meta name="app-version" content="(.*?)"/);
             if (match && match[1] !== currentVersion) { document.getElementById('update-banner').style.display = 'flex'; }
@@ -530,11 +345,11 @@
     setInterval(checkUpdate, 60000);
 
     function getNextQueueNumber() {
-        let qData = JSON.parse(localStorage.getItem('wujie_queue')) || { date: '', num: 1 };
+        let qData = JSON.parse(localStorage.getItem('wujie_v2_queue')) || { date: '', num: 1 };
         const today = new Date().toLocaleDateString('zh-TW');
         if (qData.date !== today) { qData = { date: today, num: 1 }; } 
         else { qData.num++; }
-        localStorage.setItem('wujie_queue', JSON.stringify(qData));
+        localStorage.setItem('wujie_v2_queue', JSON.stringify(qData));
         return qData.num;
     }
 
@@ -543,6 +358,7 @@
             const box = document.getElementById('msg-box');
             const txt = document.getElementById('msg-box-text');
             const btns = document.getElementById('msg-box-btns');
+            const previousFocus = document.activeElement;
             txt.innerHTML = text; btns.innerHTML = '';
             if (options.length === 0) options = [{ label: '確認好的', color: 'var(--primary)', val: true }];
             options.forEach(opt => {
@@ -551,9 +367,15 @@
                 // 手機版防呆
                 if(window.innerWidth < 768) { b.style.padding = '12px'; b.style.fontSize = '20px'; b.style.borderRadius = '8px'; }
                 
-                b.onclick = () => { box.style.display = 'none'; resolve(opt.val); }; btns.appendChild(b);
+                b.onclick = () => {
+                    box.style.display = 'none';
+                    previousFocus.focus({ preventScroll: true });
+                    resolve(opt.val);
+                };
+                btns.appendChild(b);
             });
             box.style.display = 'flex';
+            btns.firstElementChild.focus({ preventScroll: true });
         });
     }
 
@@ -678,7 +500,7 @@
                     <button class="clear-btn" onclick="askClearCart()">清空</button>
                 </div>
             `;
-            cartHeader.style.background = '#1f2937';
+            cartHeader.style.background = '';
         }
 
         document.getElementById('btn-takeout').className = `dining-btn ${diningType === '外帶' ? 'active' : ''}`;
@@ -714,13 +536,15 @@
                             <div style="display:flex; flex-direction:column;"><strong style="font-size:18px;">${m.name}${item.hasEgg ? ' <span style="color:var(--egg)">(+蛋)</span>' : ''}</strong><small style="color:#6b7280; font-size:14px; font-weight:bold;">$${unitPrice}</small></div>
                             <div style="display:flex; align-items:center; gap:8px;"><strong style="color:var(--primary); font-size:20px;">$${unitPrice * item.qty}</strong><div class="qty-controls"><button class="qty-btn" onclick="event.stopPropagation(); changeQty(${index}, -1)">-</button><span style="width:32px; text-align:center; font-weight:bold; font-size:18px;">${item.qty}</span><button class="qty-btn" onclick="event.stopPropagation(); changeQty(${index}, 1)">+</button></div></div>
                         </div>
-                        ${m.canAddEgg ? `<div class="addon-toggle ${item.hasEgg ? 'active' : ''}" onclick="event.stopPropagation(); toggleEgg(${index})">${item.hasEgg ? '✅ 已加蛋' : '🍳 加蛋 +$10'}</div>` : ''}
+                        ${m.canAddEgg ? `<button type="button" class="addon-toggle ${item.hasEgg ? 'active' : ''}" aria-pressed="${item.hasEgg}" onclick="event.stopPropagation(); toggleEgg(${index})">${item.hasEgg ? '已加蛋' : '加蛋 +$10'}</button>` : ''}
                     </div>
                 </div>
             `;
         }).join('') || '<div style="padding:40px; text-align:center; color:#9ca3af; font-size:18px; font-weight:bold;">等待點餐...</div>';
         
         document.getElementById('total-price').innerText = '$' + total;
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('order-shortcut').textContent = `訂單 · ${count} 份 · $${total}`;
         document.getElementById('paid-text').innerText = paidAmount;
 
         const paid = parseInt(paidAmount) || 0;
@@ -765,11 +589,12 @@
         lastSelectedIndex = -1; activeSwipeIndex = -1;
         
         updateUI(); closeHistory();
+        document.getElementById('order').scrollIntoView({ block: 'start' });
     }
 
     async function checkout(isPrint) {
         const total = parseInt(document.getElementById('total-price').innerText.replace('$',''));
-        if (total === 0) return;
+        if (total === 0 || document.getElementById('msg-box').style.display === 'flex') return;
         
         const paid = parseInt(paidAmount) || total;
         const change = paid - total;
@@ -803,10 +628,10 @@
                 date: currentDate, time: currentTime, items: itemsToSave, total, paid, change 
             };
             orderHistory.unshift(currentOrder);
-            localStorage.setItem('wujie_counter', orderCounter);
+            localStorage.setItem('wujie_v2_counter', orderCounter);
         }
 
-        localStorage.setItem('wujie_orders', JSON.stringify(orderHistory));
+        localStorage.setItem('wujie_v2_orders', JSON.stringify(orderHistory));
 
         const queueStr = currentOrder.queue ? `號碼：${String(currentOrder.queue).padStart(3,'0')}` : '';
 
@@ -879,13 +704,13 @@
                 <div class="history-item" onclick="toggleDetails(${o.id})">
                     <div class="hi-header">
                         <div class="hi-left">
-                            <span class="hi-id">#${qNum}</span>
+                            <button class="hi-id" type="button" aria-label="查看訂單 ${qNum}" aria-controls="details-${o.id}" aria-expanded="false" onclick="event.stopPropagation(); toggleDetails(${o.id})">#${qNum}</button>
                             <span class="hi-time">${o.time}</span>
                             ${o.dining ? `<span class="hi-type">${o.dining}</span>` : ''}
                         </div>
                         <div class="hi-right">
                             <strong class="hi-total">$${o.total}</strong>
-                            <button class="hi-del" onclick="event.stopPropagation(); askDeleteOrder(${o.originalIndex})">🗑️</button>
+                            <button class="hi-del" aria-label="刪除訂單 ${qNum}" onclick="event.stopPropagation(); askDeleteOrder(${o.originalIndex})">🗑️</button>
                         </div>
                     </div>
                     <div id="details-${o.id}" class="hi-details" style="display:none;">
@@ -906,18 +731,25 @@
         container.innerHTML = html;
     }
 
-    function toggleDetails(id) { const el = document.getElementById('details-' + id); if(el) el.style.display = el.style.display === 'block' ? 'none' : 'block'; }
+    function toggleDetails(id) {
+        const details = document.getElementById('details-' + id);
+        const open = details.style.display !== 'block';
+        details.style.display = open ? 'block' : 'none';
+        document.querySelector(`[aria-controls="details-${id}"]`).setAttribute('aria-expanded', String(open));
+    }
     
     async function askDeleteOrder(idx) { 
         if (await showMsg('確定要刪除這筆紀錄嗎？', [{label:'取消', color:'#9ca3af', val:false}, {label:'刪除', color: 'var(--red)', val:true}])) {
-            orderHistory.splice(idx, 1); localStorage.setItem('wujie_orders', JSON.stringify(orderHistory)); renderHistory(); 
+            orderHistory.splice(idx, 1);
+            localStorage.setItem('wujie_v2_orders', JSON.stringify(orderHistory));
+            renderHistory();
         }
     }
 
     async function askClearAllHistory() {
         if (orderHistory.length === 0) return;
         if (await showMsg('⚠️ 警告：確定要清空「所有的」歷史紀錄嗎？\n清空後無法復原！', [{label:'取消', color:'#9ca3af', val:false}, {label:'確定清空', color: 'var(--red)', val:true}])) {
-            orderHistory = []; localStorage.setItem('wujie_orders', JSON.stringify(orderHistory)); renderHistory();
+            orderHistory = []; localStorage.setItem('wujie_v2_orders', JSON.stringify(orderHistory)); renderHistory();
         }
     }
 
@@ -965,8 +797,7 @@
 
     function exportCSV() {
         if (orderHistory.length === 0) return alert('沒有資料可以匯出喔！');
-        let csv = "data:text/csv;charset=utf-8,\uFEFF";
-        csv += "每日單號,系統單號,日期,時間,內用/外帶,總金額,收現,找零,餐點明細\n";
+        let csv = "\uFEFF每日單號,系統單號,日期,時間,內用/外帶,總金額,收現,找零,餐點明細\n";
         
         orderHistory.forEach(o => {
             let items = o.items.map(i => `${i.name} x${i.qty}`).join(' ; ');
@@ -975,17 +806,21 @@
                 `#${qNum}`, `#${o.id}`, o.date || '', o.time || '', 
                 o.dining || '', 
                 o.total, o.paid || 0, o.change || 0, items
-            ].join(',');
+            ].map(value => {
+                const field = String(value);
+                return /[",\r\n]/.test(field) ? '"' + field.replaceAll('"', '""') + '"' : field;
+            }).join(',');
             csv += row + "\n";
         });
 
-        const encodedUri = encodeURI(csv);
+        const downloadUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
         const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
+        link.setAttribute("href", downloadUrl);
         link.setAttribute("download", `五結大腸麵線_營業紀錄_${new Date().toLocaleDateString('zh-TW').replace(/\//g,'')}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
     }
     
     window.onload = initMenu;
