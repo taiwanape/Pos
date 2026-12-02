@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
-    <meta name="app-version" content="2.0.0">
+    <meta name="app-version" content="2.1.0">
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -133,7 +133,7 @@
             .rep-item-qty { font-size: 18px; }
         }
     </style>
-    <link rel="stylesheet" href="pos.css">
+    <link rel="stylesheet" href="pos.css?v=2.1.0">
 </head>
 <body>
 
@@ -157,7 +157,7 @@
             <div class="menu-grid" id="menu-grid"></div>
         </div>
 
-        <div class="qty-selector-container">
+        <div class="qty-selector-container" role="group" aria-label="快速改數量">
             <div class="qty-label">快速改數量</div>
             <div class="qty-btns">
                 <button class="qty-num-btn" onclick="applyQuickQty(1)">1</button>
@@ -197,6 +197,10 @@
                 <span class="currency-symbol">收現 $</span>
                 <span id="paid-text"></span>
             </div>
+            <button type="button" id="cash-toggle" class="cash-toggle" aria-controls="numpad-container" aria-expanded="false" onclick="setCashPad(this.getAttribute('aria-expanded') === 'false')">
+                <span>收現 $<span id="compact-paid"></span></span>
+                <span id="cash-toggle-label">輸入金額 ▾</span>
+            </button>
             
             <div class="numpad-grid" id="numpad-container">
                 <button class="np-btn" onclick="appendNum('1')">1</button>
@@ -224,7 +228,7 @@
             </div>
 
             <div class="change-row" id="change-row-container"><span style="font-weight:900; color:#4b5563; font-size:18px;">找零</span><span class="change-val" id="change-val">$0</span></div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="checkout-actions">
                 <button class="submit-btn btn-print" onclick="checkout(true)">結帳+列印</button>
                 <button class="submit-btn btn-pay" onclick="checkout(false)">結帳</button>
             </div>
@@ -309,6 +313,11 @@
     const currentVersion = document.querySelector('meta[name="app-version"]').content;
 
     function initMenu() {
+        const updateViewport = () => {
+            document.documentElement.style.setProperty('--visible-height', window.innerHeight + 'px');
+        };
+        updateViewport();
+        window.addEventListener('resize', updateViewport);
         const grid = document.getElementById('menu-grid');
         grid.innerHTML = MENU.map(item => `<button type="button" class="menu-btn" id="btn-${item.id}" onclick="addToCart(${item.id})"><span class="badge" aria-hidden="true">0</span><span class="menu-name">${item.name}</span><span class="menu-price">$${item.price}</span></button>`).join('');
         const filters = document.getElementById('menu-filters');
@@ -472,6 +481,11 @@
         if (val === 'clear') { paidAmount = ''; }
         updateUI();
     }
+
+    function setCashPad(open) {
+        document.getElementById('cash-toggle').setAttribute('aria-expanded', String(open));
+        document.getElementById('cash-toggle-label').textContent = open ? '收起鍵盤 ▴' : '輸入金額 ▾';
+    }
     
     function updateUI() {
         activeSwipeIndex = -1; 
@@ -540,12 +554,21 @@
                     </div>
                 </div>
             `;
-        }).join('') || '<div style="padding:40px; text-align:center; color:#9ca3af; font-size:18px; font-weight:bold;">等待點餐...</div>';
+        }).join('') || '<div class="cart-empty">等待點餐</div>';
+
+        const selectedLine = list.querySelector('.cart-item-wrapper.last-added');
+        if (selectedLine) {
+            const top = selectedLine.offsetTop;
+            const bottom = top + selectedLine.offsetHeight;
+            if (top < list.scrollTop) list.scrollTop = top;
+            else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+        }
         
         document.getElementById('total-price').innerText = '$' + total;
         const count = cart.reduce((sum, item) => sum + item.qty, 0);
         document.getElementById('order-shortcut').textContent = `訂單 · ${count} 份 · $${total}`;
         document.getElementById('paid-text').innerText = paidAmount;
+        document.getElementById('compact-paid').textContent = paidAmount || '—';
 
         const paid = parseInt(paidAmount) || 0;
         const cv = document.getElementById('change-val');
@@ -667,6 +690,7 @@
 
         cart = []; paidAmount = ''; lastSelectedIndex = -1; activeSwipeIndex = -1; 
         diningType = '外帶'; 
+        setCashPad(false);
         updateUI();
     }
 
@@ -808,7 +832,7 @@
                 o.total, o.paid || 0, o.change || 0, items
             ].map(value => {
                 const field = String(value);
-                return /[",\r\n]/.test(field) ? '"' + field.replaceAll('"', '""') + '"' : field;
+                return /[",\r\n]/.test(field) ? '"' + field.replace(/"/g, '""') + '"' : field;
             }).join(',');
             csv += row + "\n";
         });
@@ -816,7 +840,12 @@
         const downloadUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
         const link = document.createElement("a");
         link.setAttribute("href", downloadUrl);
-        link.setAttribute("download", `五結大腸麵線_營業紀錄_${new Date().toLocaleDateString('zh-TW').replace(/\//g,'')}.csv`);
+        if ('download' in link) {
+            link.download = `五結大腸麵線_營業紀錄_${new Date().toLocaleDateString('zh-TW').replace(/\//g,'')}.csv`;
+        } else {
+            link.target = '_blank';
+            link.rel = 'noopener';
+        }
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
